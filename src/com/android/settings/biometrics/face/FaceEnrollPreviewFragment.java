@@ -292,7 +292,13 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
         if (mHalOwnsCamera) {
             // The face HAL opens the camera itself, only provide it a surface to render into.
             if (mPreviewSurface == null) {
-                mPreviewSurface = new Surface(mTextureView.getSurfaceTexture());
+                setUpCameraOutputs();
+                SurfaceTexture texture = mTextureView.getSurfaceTexture();
+                if (texture != null && mPreviewSize != null) {
+                    texture.setDefaultBufferSize(mPreviewSize.getWidth(), mPreviewSize.getHeight());
+                }
+                mPreviewSurface = new Surface(texture);
+                configureTransform(width, height);
             }
             notifySurfaceReady();
             return;
@@ -310,6 +316,11 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
      * Chooses the optimal resolution for the camera to open.
      */
     private Size chooseOptimalSize(Size[] choices) {
+        for (int i = 0; i < choices.length; i++) {
+            if (choices[i].getHeight() == 1080 && choices[i].getWidth() == 1080) {
+                return choices[i];
+            }
+        }
         for (int i = 0; i < choices.length; i++) {
             if (choices[i].getHeight() == MAX_PREVIEW_HEIGHT
                     && choices[i].getWidth() == MAX_PREVIEW_WIDTH) {
